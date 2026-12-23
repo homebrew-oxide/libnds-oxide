@@ -38,7 +38,8 @@ pub struct Image {
 }
 
 impl Image {
-    /// Images from the table of positions and sizes that Texture Packer writes.
+    /// Images from the table of positions and sizes that Texture Packer writes. The program loads
+    /// the texture itself.
     #[doc(alias = "glLoadSpriteSet")]
     pub fn from_table(
         texture: TextureId,
@@ -53,7 +54,8 @@ impl Image {
         })
     }
 
-    /// Images of a texture that is divided into tiles of the same size, row by row.
+    /// Images of a texture that is divided into tiles of the same size, row by row. The program
+    /// loads the texture itself.
     ///
     /// # Panics
     ///
@@ -131,6 +133,13 @@ impl<'a, T: Target> Canvas<'a, T> {
             target.load_identity();
         }
         Self { target, depth: 0 }
+    }
+
+    /// The geometry commands, for example to change the [`PolyFormat`] or the
+    /// [matrix](Geometry::translate) of what follows. The canvas does not undo such changes, but
+    /// it restores the matrices when it is dropped.
+    pub const fn target(&mut self) -> &mut T {
+        self.target
     }
 
     /// Sends the points of one draw call. The hardware keeps the depth of the first one.

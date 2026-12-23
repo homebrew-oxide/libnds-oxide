@@ -73,6 +73,18 @@ fn draws_like_upstream() {
 }
 
 #[test]
+fn allows_commands_between_the_shapes() {
+    let mut log = Log::default();
+    let mut canvas = Canvas::new(&mut log);
+    canvas.target().values.clear();
+    let format = PolyFormat::alpha(15) | PolyFormat::CULL_NONE | PolyFormat::id(3);
+    canvas.target().poly_format(format);
+    canvas.pixel(3, 4, Color(0x1234));
+    drop(canvas);
+    assert_eq!((log.values[0], log.values[1]), (format.bits() as i32, 0x1234));
+}
+
+#[test]
 fn divides_textures_into_images() {
     let mut table = TextureTable::new([], [0, 0]);
     let texture = table.create().unwrap();
