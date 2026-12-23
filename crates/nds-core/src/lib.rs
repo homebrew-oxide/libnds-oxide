@@ -8,14 +8,17 @@
 
 extern crate alloc;
 
+pub mod background;
 pub mod color;
 pub mod fixed;
 pub mod gl2d;
 pub mod gx;
 pub mod math;
 pub mod matrix;
+mod space;
 pub mod texture;
 pub mod trig;
+pub mod video;
 
 #[cfg(test)]
 mod test_util {

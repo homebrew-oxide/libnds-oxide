@@ -106,23 +106,6 @@ fn matches_upstream() {
 }
 
 #[test]
-fn keeps_memory_apart() {
-    let mut space = Space::new(0x0680_0000..0x0688_0000);
-    let first = space.find(0x0680_0000, 0x100, 8, 0).unwrap();
-    let first = space.take(first, 0x100);
-    let second = space.find(0x0680_0000, 0x1_0000, 8, 0).unwrap();
-    let second = space.take(second, 0x1_0000);
-    assert_eq!(second.start, first.end);
-    // Does not fit before the second range or across an excluded bank.
-    space.release(first);
-    assert_eq!(space.find(0x0680_0000, 0x200, 8, 0), Some(second.end));
-    assert_eq!(space.find(0x0680_0000, 0x1_0000, 8, TextureBank::B.bit()), Some(0x0684_0000));
-    space.release(second);
-    assert_eq!(space.free, [0x0680_0000..0x0688_0000]);
-    assert_eq!(space.find(0x0680_0000, 0x8_0001, 8, 0), None);
-}
-
-#[test]
 fn compressed_textures_use_two_banks() {
     let mut table = all_but_d();
     let gx = &mut Log::default();

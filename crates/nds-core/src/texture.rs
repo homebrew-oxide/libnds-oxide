@@ -8,6 +8,7 @@
 use crate::{
     fixed::Fx32,
     gx::{Command, Geometry, TextureFormat, TextureParams, TextureSize},
+    space::Space,
 };
 use alloc::vec::Vec;
 use core::{num::NonZeroU16, ops::Range};
@@ -54,6 +55,10 @@ impl TextureBank {
     const fn bit(self) -> u8 {
         1 << self as u8
     }
+
+    fn addresses_of(mask: u8) -> impl Iterator<Item = Range<u32>> + Clone {
+        Self::ALL.into_iter().filter(move |b| mask & b.bit() != 0).map(Self::addresses)
+    }
 }
 
 /// Number of a texture in its [`TextureTable`].
@@ -94,66 +99,6 @@ pub struct Upload {
     pub data: Range<u32>,
     /// Colors and modes of each block of a compressed texture. Empty for others.
     pub block_info: Range<u32>,
-}
-
-/// Hands out the lowest free address that fits.
-#[derive(Clone, Debug)]
-struct Space {
-    /// Free ranges in ascending order that do not touch.
-    free: Vec<Range<u32>>,
-}
-
-impl Space {
-    fn new(range: Range<u32>) -> Self {
-        Self { free: Vec::from([range]) }
-    }
-
-    /// First fitting address from `addr` on that is in none of the banks in `excluded`.
-    fn find(&self, mut addr: u32, size: u32, align: u32, excluded: u8) -> Option<u32> {
-        loop {
-            addr = addr.next_multiple_of(align);
-            let block = self.free.iter().find(|block| block.end > addr)?;
-            if addr < block.start {
-                addr = block.start;
-            } else if block.end - addr < size {
-                addr = block.end;
-            } else {
-                let mut banks = TextureBank::ALL.into_iter().filter(|b| excluded & b.bit() != 0);
-                let overlap = banks.find_map(|bank| {
-                    let bank = bank.addresses();
-                    (bank.start < addr + size && addr < bank.end).then_some(bank.end)
-                });
-                match overlap {
-                    Some(end) => addr = end,
-                    None => return Some(addr),
-                }
-            }
-        }
-    }
-
-    /// Takes a range that [`Self::find`] found.
-    fn take(&mut self, addr: u32, size: u32) -> Range<u32> {
-        let taken = addr..addr + size;
-        let index = self.free.partition_point(|block| block.end <= addr);
-        let block = self.free[index].clone();
-        let rest = [block.start..taken.start, taken.end..block.end];
-        self.free.splice(index..=index, rest.into_iter().filter(|r| !r.is_empty()));
-        taken
-    }
-
-    fn release(&mut self, range: Range<u32>) {
-        if range.is_empty() {
-            return;
-        }
-        let index = self.free.partition_point(|block| block.end < range.start);
-        let mut merged = range;
-        let mut end = index;
-        while let Some(block) = self.free.get(end).filter(|block| block.start <= merged.end) {
-            merged = merged.start.min(block.start)..merged.end.max(block.end);
-            end += 1;
-        }
-        self.free.splice(index..end, [merged]);
-    }
 }
 
 /// Entries with numbers from 1 on. The number that became free last is used first.
@@ -360,7 +305,7 @@ impl TextureTable {
         }
 
         if texture.memory.data.is_empty() {
-            let excluded = !self.mapped | self.locked;
+            let excluded = TextureBank::addresses_of(!self.mapped | self.locked);
             let space = &mut self.texture_space;
             texture.memory = if format == TextureFormat::Compressed {
                 let (data, info) =
@@ -459,7 +404,7 @@ impl TextureTable {
 
     /// Finds the position in video memory and the parameter of [`Command::PalFormat`].
     fn find_palette(&self, size: u32, shift: u32) -> Result<(u32, u32), TextureError> {
-        let excluded = !self.mapped | self.locked;
+        let excluded = TextureBank::addresses_of(!self.mapped | self.locked);
         let start = TextureBank::E.addresses().start;
         let start = self
             .palette_space
@@ -543,12 +488,16 @@ impl TextureTable {
 ///
 /// The texels are in bank A or C. The hardware takes the information from the same position in
 /// the first or second half of bank B.
-fn find_compressed(space: &Space, size: u32, excluded: u8) -> Option<(u32, u32)> {
+fn find_compressed(
+    space: &Space,
+    size: u32,
+    excluded: impl Iterator<Item = Range<u32>> + Clone,
+) -> Option<(u32, u32)> {
     let b = TextureBank::B.addresses();
     let half = b.start + 0x1_0000;
     let mut from = b.start;
     loop {
-        let info = space.find(from, size / 2, 4, excluded)?;
+        let info = space.find(from, size / 2, 4, excluded.clone())?;
         if info + size / 2 > b.end {
             return None;
         }
@@ -561,7 +510,7 @@ fn find_compressed(space: &Space, size: u32, excluded: u8) -> Option<(u32, u32)>
         } else {
             TextureBank::C.addresses().start + (info - half) * 2
         };
-        let found = space.find(texels, size, 8, excluded)?;
+        let found = space.find(texels, size, 8, excluded.clone())?;
         if found == texels {
             return Some((texels, info));
         }
