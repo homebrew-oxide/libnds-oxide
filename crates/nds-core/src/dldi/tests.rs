@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Zlib
+
 use super::*;
 use alloc::{vec, vec::Vec};
 use calico_dev::dldi::{DLDI_MAGIC_STRING, DLDI_MAGIC_VAL};

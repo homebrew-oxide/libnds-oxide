@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Zlib
+
 use super::*;
 use crate::{gx::Command, test_util::fnv, texture::TextureTable};
 use alloc::vec::Vec;

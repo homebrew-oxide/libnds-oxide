@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Zlib
+
 use super::*;
 use crate::math::Software;
 

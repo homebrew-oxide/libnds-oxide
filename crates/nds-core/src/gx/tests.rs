@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Zlib
+
 use super::*;
 
 #[derive(Default)]

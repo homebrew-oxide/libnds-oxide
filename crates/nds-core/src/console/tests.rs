@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Zlib
+
 use super::*;
 use crate::test_util::fnv;
 use alloc::{string::String, vec, vec::Vec};
