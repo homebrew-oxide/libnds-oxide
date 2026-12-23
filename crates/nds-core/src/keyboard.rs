@@ -142,6 +142,7 @@ pub enum Layout {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[doc(alias = "KeyChangeCallback")]
 pub enum KeyEvent {
     #[doc(alias = "OnKeyPressed")]
     Pressed(Key),

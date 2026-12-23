@@ -4,6 +4,7 @@
 
 use crate::fixed::Fx32;
 
+#[doc(alias = "GLvector")]
 pub type Vec3 = [Fx32; 3];
 
 /// Something that divides and calculates square roots: [`Software`], or the hardware of the ARM9.

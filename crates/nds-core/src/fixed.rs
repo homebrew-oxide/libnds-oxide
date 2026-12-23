@@ -8,7 +8,7 @@ macro_rules! fixed {
     ($(
         $(#[$meta:meta])*
         $name:ident($raw:ty), $bits:literal;
-        $($int:literal)?, $(#[$to_int:meta])* |$value:ident| $integer:expr;
+        $(#[$from_int:meta])* from, $(#[$to_int:meta])* |$value:ident| $integer:expr;
     )*) => {
         $(
             $(#[$meta])*
@@ -30,7 +30,7 @@ macro_rules! fixed {
                 }
 
                 /// Bits that do not fit are lost.
-                $(#[doc(alias = $int)])?
+                $(#[$from_int])*
                 pub const fn from_int(value: i32) -> Self {
                     Self((value << $bits) as $raw)
                 }
@@ -82,21 +82,21 @@ macro_rules! fixed {
 
 fixed! {
     /// 20.12, what matrices are made of. Upstream calls this format `f32`.
-    Fx32(i32), 12; "inttof32", #[doc(alias = "f32toint")] |v| v / (1 << 12);
+    Fx32(i32), 12; #[doc(alias = "inttof32")] from, #[doc(alias = "f32toint")] |v| v / (1 << 12);
     /// 24.8, for the position and scale of backgrounds and sprites.
-    Fx8(i32), 8; , |v| v >> 8;
+    Fx8(i32), 8; from, |v| v >> 8;
     /// 4.12, for the coordinates of vertices.
     #[doc(alias = "v16")]
-    V16(i16), 12; "inttov16", #[doc(alias = "v16toint")] |v| v >> 12;
+    V16(i16), 12; #[doc(alias = "inttov16")] from, #[doc(alias = "v16toint")] |v| v >> 12;
     /// 12.4, for texture coordinates in texels.
     #[doc(alias = "t16")]
-    T16(i16), 4; "inttot16", #[doc(alias = "t16toint")] |v| v >> 4;
+    T16(i16), 4; #[doc(alias = "inttot16")] from, #[doc(alias = "t16toint")] |v| v >> 4;
     /// 12.3, for depths.
     #[doc(alias = "fixed12d3")]
-    Depth(u16), 3; "intto12d3", |v| v >> 3;
+    Depth(u16), 3; #[doc(alias = "intto12d3")] from, |v| v >> 3;
     /// 1.9, for the components of normals and light directions.
     #[doc(alias = "v10")]
-    V10(i16), 9; "inttov10", #[doc(alias = "v10toint")] |v| v >> 9;
+    V10(i16), 9; #[doc(alias = "inttov10")] from, #[doc(alias = "v10toint")] |v| v >> 9;
 }
 
 impl Fx8 {

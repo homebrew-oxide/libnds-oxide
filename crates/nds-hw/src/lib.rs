@@ -19,6 +19,8 @@ pub mod exception;
 pub mod math;
 #[cfg(target_feature = "v5te")]
 pub mod regs;
+#[cfg(not(target_feature = "v5te"))]
+pub mod serial;
 #[cfg(target_feature = "v5te")]
 pub mod slot2;
 #[cfg(target_feature = "v5te")]

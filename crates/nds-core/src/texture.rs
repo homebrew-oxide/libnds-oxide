@@ -245,6 +245,7 @@ impl TextureTable {
     }
 
     /// The selected texture.
+    #[doc(alias = "glGetActiveTexture")]
     pub fn active(&self) -> Option<TextureId> {
         NonZeroU16::new(self.active_texture).map(TextureId)
     }

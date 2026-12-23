@@ -1,0 +1,21 @@
+[package]
+name = "nds7"
+description = "Library for ARM7 programs on the Nintendo DS, with a program that serves the ARM9"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["allocator", "panic-handler"]
+# Uses the memory that the program leaves free as the heap.
+allocator = []
+# Prints panics to the debug output of emulators.
+panic-handler = []
+
+# Everything is specific to the console, so other hosts build an empty crate.
+[target.'cfg(all(target_arch = "arm", not(target_feature = "v5te")))'.dependencies]
+calico.workspace = true
+nds-common.workspace = true
+nds-core.workspace = true
+nds-hw.workspace = true

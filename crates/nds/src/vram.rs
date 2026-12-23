@@ -98,7 +98,7 @@ macro_rules! banks {
         )*
 
         /// All banks.
-        #[doc(alias("vramSetPrimaryBanks", "vramSetBanks_EFG", "VRAM_CR", "s_vramBlock"))]
+        #[doc(alias("vramSetPrimaryBanks", "vramSetBanks_EFG", "VRAM_CR"))]
         #[derive(Debug)]
         pub struct Banks {
             $(pub $field: $name,)*

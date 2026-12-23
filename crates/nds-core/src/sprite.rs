@@ -320,7 +320,13 @@ impl Attributes {
     }
 
     /// Mirrors or turns the sprite. This also shows it.
-    #[doc(alias("oamSetFlip", "oamSetAffineIndex", "ATTR0_ROTSCALE", "ATTR0_ROTSCALE_DOUBLE"))]
+    #[doc(alias(
+        "oamSetFlip",
+        "oamSetAffineIndex",
+        "ATTR0_ROTSCALE",
+        "ATTR0_ROTSCALE_DOUBLE",
+        "ATTR1_ROTDATA"
+    ))]
     pub const fn set_transform(&mut self, transform: SpriteTransform) {
         let (mode, bits) = match transform {
             SpriteTransform::Flip { horizontal, vertical } => {

@@ -4,6 +4,7 @@ use alloc::vec::Vec;
 use core::ops::Range;
 
 /// Hands out the lowest free address that fits.
+#[doc(alias("s_vramBlock", "s_SingleBlock"))]
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub(crate) struct Space {
     /// Free ranges in ascending order that do not touch.

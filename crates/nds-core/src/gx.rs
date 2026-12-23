@@ -665,7 +665,7 @@ pub trait Geometry {
     }
 
     /// Sends the corner and the size of a box to test whether any of it is visible.
-    #[doc(alias = "BoxTest_Asynch")]
+    #[doc(alias("BoxTest_Asynch", "BoxTestf_Asynch"))]
     fn start_box_test(&mut self, corner: [V16; 3], size: [V16; 3]) {
         self.poly_format(PolyFormat::FAR_CLIP | PolyFormat::ONE_DOT);
         self.begin(Primitive::Triangles);

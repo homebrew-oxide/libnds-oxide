@@ -241,6 +241,7 @@ impl CaptureSize {
 }
 
 /// First source of a capture.
+#[doc(alias = "DCAP_SRC_A")]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[repr(u8)]
 pub enum CaptureScreen {
@@ -252,11 +253,12 @@ pub enum CaptureScreen {
 }
 
 /// Second source of a capture.
+#[doc(alias = "DCAP_SRC_B")]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[repr(u8)]
 pub enum CaptureMemory {
     /// The bank that the main engine shows in a frame buffer mode, from this many times 32 KB on
-    #[doc(alias = "DCAP_SRC_B_VRAM")]
+    #[doc(alias("DCAP_SRC_B_VRAM", "DCAP_SRC_ADDR"))]
     Vram { offset: u8 } = 0,
     /// Pixels that DMA copies from main memory
     #[doc(alias = "DCAP_SRC_B_DISPFIFO")]
@@ -270,7 +272,7 @@ pub enum CaptureSource {
     #[doc(alias = "DCAP_MODE_B")]
     Memory(CaptureMemory),
     /// Mixes both. The weights are between 0 and 16.
-    #[doc(alias = "DCAP_MODE_BLEND")]
+    #[doc(alias("DCAP_MODE_BLEND", "DCAP_A", "DCAP_B"))]
     Blend { screen: CaptureScreen, screen_weight: u8, memory: CaptureMemory, memory_weight: u8 },
 }
 
