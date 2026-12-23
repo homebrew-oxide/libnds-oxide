@@ -10,6 +10,7 @@ extern crate alloc;
 
 pub mod color;
 pub mod fixed;
+pub mod gl2d;
 pub mod gx;
 pub mod math;
 pub mod matrix;
