@@ -481,6 +481,11 @@ impl Gl {
         self.textures.tex_coord(&mut Hardware3d, u, v);
     }
 
+    /// Like [`Self::tex_coord_scaled`], but slow and without rounding the position first.
+    pub fn tex_coord_scaled_f32(&mut self, u: f32, v: f32) {
+        self.textures.tex_coord_f32(&mut Hardware3d, u, v);
+    }
+
     /// Reserves memory for a new palette of the selected texture, or removes it with 0 colors. Set
     /// the image first.
     pub fn reserve_palette(&mut self, colors: u16) -> Result<Range<u32>, TextureError> {

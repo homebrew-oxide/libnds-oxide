@@ -6,7 +6,7 @@
 //! [`Upload`] for whoever can write to video memory.
 
 use crate::{
-    fixed::Fx32,
+    fixed::{Fx32, T16},
     gx::{Command, Geometry, TextureFormat, TextureParams, TextureSize},
     space::Space,
 };
@@ -363,11 +363,19 @@ impl TextureTable {
 
     /// Sets a position in the selected texture, where 1 is its width or height. Does nothing
     /// without a texture.
-    #[doc(alias("glTexCoord2f32", "glTexCoord2f"))]
+    #[doc(alias = "glTexCoord2f32")]
     pub fn tex_coord(&self, gx: &mut impl Geometry, u: Fx32, v: Fx32) {
-        if let Some(texture) = self.textures.get(self.active_texture) {
-            let scale = |shift: u32| Fx32::from_int(8 << (texture.format >> shift & 7));
-            gx.tex_coord((u * scale(20)).to_t16(), (v * scale(23)).to_t16());
+        if let Some((width, height)) = self.size() {
+            let scale = |size: u32| Fx32::from_int(size as i32);
+            gx.tex_coord((u * scale(width)).to_t16(), (v * scale(height)).to_t16());
+        }
+    }
+
+    /// Like [`Self::tex_coord`], but slow and without rounding the position first.
+    #[doc(alias = "glTexCoord2f")]
+    pub fn tex_coord_f32(&self, gx: &mut impl Geometry, u: f32, v: f32) {
+        if let Some((width, height)) = self.size() {
+            gx.tex_coord(T16::from_f32(u * width as f32), T16::from_f32(v * height as f32));
         }
     }
 

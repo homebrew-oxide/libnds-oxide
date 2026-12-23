@@ -157,4 +157,11 @@ fn scales_texture_coordinates() {
     gx.0.clear();
     table.tex_coord(gx, Fx32::from_f32(0.5), Fx32::ONE);
     assert_eq!(gx.0, [Command::TexCoord as i32, (8 << 4) << 16 | 32 << 4]);
+
+    // A third of the width has no exact value in the fixed point format.
+    gx.0.clear();
+    table.tex_coord(gx, Fx32::from_f32(1.0 / 3.0), Fx32::ZERO);
+    table.tex_coord_f32(gx, 1.0 / 3.0, -0.25);
+    let v = i32::from(-2_i16 << 4) << 16;
+    assert_eq!([gx.0[1], gx.0[3]], [341, v | 341]);
 }

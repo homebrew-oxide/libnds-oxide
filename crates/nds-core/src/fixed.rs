@@ -160,7 +160,7 @@ impl V10 {
     /// Values close to 1 become [`Self::MAX`], because 1 itself does not fit.
     #[doc(alias = "floattov10")]
     pub const fn from_f32(value: f32) -> Self {
-        if value > 0.998 { Self::MAX } else { Self((value * 512.0) as i32 as i16) }
+        if value >= 0.998 { Self::MAX } else { Self((value * 512.0) as i32 as i16) }
     }
 }
 
@@ -237,6 +237,8 @@ mod tests {
         assert_eq!(Fx32::from_f32(3.75).to_t16(), T16::from_f32(3.75));
         assert_eq!(Fx32::from_f32(0.5).to_v10().raw(), 0x100);
         assert_eq!(V10::from_f32(1.0), V10::MAX);
+        assert_eq!(V10::from_f32(0.998), V10::MAX);
+        assert_eq!(V10::from_f32(0.997_999_9).raw(), 510);
         assert_eq!(V10::from_f32(-1.0).raw(), -0x200);
         assert_eq!(Depth::from_f32(2.5).raw(), 20);
         assert_eq!(V16::from_int(-3).to_int(), -3);
