@@ -69,8 +69,16 @@ pub use calico::bios::diff8_unfilter_wram;
 pub use calico::bios::diff16_unfilter;
 
 #[cfg(not(target_feature = "v5te"))]
-#[doc(alias = "swiSwitchToGBAMode")]
+#[doc(alias = "swiSetHaltCR")]
 pub use calico::bios::custom_halt;
+
+/// Starts the program of a Game Boy Advance cartridge. The console stays in that mode until it is
+/// turned off.
+#[cfg(not(target_feature = "v5te"))]
+#[doc(alias = "swiSwitchToGBAMode")]
+pub fn switch_to_gba_mode() -> ! {
+    custom_halt(0x40)
+}
 
 #[cfg(not(target_feature = "v5te"))]
 #[doc(alias = "swiHalt")]
