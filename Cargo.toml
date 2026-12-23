@@ -1,0 +1,31 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# Each example builds for one of the two processors only.
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Zlib"
+repository = "https://github.com/DevYukine/libnds-oxide"
+
+[workspace.dependencies]
+bitflags = "2"
+calico = { path = "../calico-oxide/crates/calico" }
+calico-abi = { path = "../calico-oxide/crates/calico-abi" }
+calico-dev = { path = "../calico-oxide/crates/calico-dev" }
+calico-hw = { path = "../calico-oxide/crates/calico-hw" }
+nds = { path = "crates/nds" }
+nds-core = { path = "crates/nds-core" }
+nds-hw = { path = "crates/nds-hw" }
+nds7 = { path = "crates/nds7" }
+
+[profile.dev]
+panic = "abort"
+opt-level = 1
+
+[profile.release]
+panic = "abort"
+lto = "fat"
+codegen-units = 1

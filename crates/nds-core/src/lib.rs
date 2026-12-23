@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Zlib
+//! The parts of the library that do not touch the hardware.
+//!
+//! Everything here works on any host. The `nds` crate connects it to the console.
+
+#![cfg_attr(not(test), no_std)]
+#![forbid(unsafe_code)]
+
+extern crate alloc;
+
+pub mod color;
+pub mod fixed;
+pub mod gx;
+pub mod math;
+pub mod matrix;
+pub mod trig;
+
+#[cfg(test)]
+mod test_util {
+    /// FNV-1a hash of the values as little-endian words.
+    pub fn fnv(values: impl IntoIterator<Item = i32>) -> u32 {
+        values
+            .into_iter()
+            .flat_map(i32::to_le_bytes)
+            .fold(0x811c_9dc5, |h, byte| (h ^ u32::from(byte)).wrapping_mul(0x0100_0193))
+    }
+}
