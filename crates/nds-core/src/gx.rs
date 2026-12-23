@@ -207,6 +207,20 @@ pub enum TextureFormat {
 }
 
 impl TextureFormat {
+    /// Format with a number that the hardware knows.
+    pub(crate) const fn from_hardware(number: u32) -> Self {
+        match number {
+            1 => Self::A3I5,
+            2 => Self::Palette4,
+            3 => Self::Palette16,
+            4 => Self::Palette256,
+            5 => Self::Compressed,
+            6 => Self::A5I3,
+            7 => Self::Rgba,
+            _ => Self::None,
+        }
+    }
+
     pub(crate) const fn bits_per_texel(self) -> u32 {
         [0, 8, 2, 4, 8, 3, 8, 16, 16][self as usize]
     }

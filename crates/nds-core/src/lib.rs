@@ -13,6 +13,7 @@ pub mod fixed;
 pub mod gx;
 pub mod math;
 pub mod matrix;
+pub mod texture;
 pub mod trig;
 
 #[cfg(test)]
