@@ -183,7 +183,8 @@ impl Terminal {
             }
             b'\t' => {
                 let tab = self.tab_size.max(1);
-                self.cursor.0 += tab - self.cursor.0 % tab;
+                let column = self.cursor.0 + tab - self.cursor.0 % tab;
+                self.cursor.0 = column.min(self.window.width);
             }
             b'\n' => {
                 self.next_row(map);
@@ -207,9 +208,11 @@ impl Terminal {
                     self.state = State::Sequence { params: [None; 2], index: 0 };
                 }
                 State::Escape => {
-                    self.state = State::Text;
                     self.print_char(map, 0x1b);
-                    self.print_char(map, char);
+                    if char != 0x1b {
+                        self.state = State::Text;
+                        self.print_char(map, char);
+                    }
                 }
                 State::Sequence { mut params, index } => match char {
                     b'0'..=b'9' => {
@@ -237,7 +240,7 @@ impl Terminal {
         let Window { width, height, .. } = self.window;
         match command {
             b'A' => self.cursor.1 = row.saturating_sub(count),
-            b'B' => self.set_cursor(column, row + count),
+            b'B' => self.cursor.1 = (row + count).min(height - 1),
             b'C' => self.set_cursor(column + count, row),
             b'D' => self.cursor.0 = column.saturating_sub(count),
             b'H' | b'f' => match params.map(|param| param.map(usize::from)) {
@@ -267,7 +270,10 @@ impl Terminal {
                 }
             }
             b's' => self.saved_cursor = self.cursor,
-            b'u' => self.set_cursor(self.saved_cursor.0, self.saved_cursor.1),
+            b'u' => {
+                let (column, row) = self.saved_cursor;
+                self.cursor = (column.min(width), row.min(height - 1));
+            }
             b'm' => {
                 let bright = params[1].is_some_and(|param| param != 0);
                 match params[0] {

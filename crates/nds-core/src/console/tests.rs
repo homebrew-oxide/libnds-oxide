@@ -78,7 +78,13 @@ fn moves_the_cursor() {
     assert_eq!(cursor("\x1b[9D\x1b[9A"), (0, 0));
     assert_eq!(cursor("\x1b[700;70000f"), (9, 4));
     assert_eq!(cursor("\x1b[1H"), (9, 1));
+    // The cursor can stay behind the last column.
+    assert_eq!(cursor("\r0123456789\x1b[B"), (10, 2));
+    assert_eq!(cursor("\x1b[s\x1b[H\x1b[u"), (10, 2));
+    assert_eq!(cursor("\x1b[2;9H\t"), (10, 2));
     assert_eq!(cursor("\x1b[H"), (0, 0));
+    // An escape character without a bracket is printed.
+    assert_eq!(cursor("\x1b\x1b[2C"), (3, 0));
 }
 
 #[test]
