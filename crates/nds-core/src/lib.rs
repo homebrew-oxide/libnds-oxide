@@ -10,6 +10,7 @@ extern crate alloc;
 
 pub mod background;
 pub mod color;
+pub mod console;
 pub mod fixed;
 pub mod gl2d;
 pub mod gx;
