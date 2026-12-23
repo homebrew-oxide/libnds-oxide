@@ -105,11 +105,14 @@ macro_rules! banks {
         }
 
         impl Banks {
-            /// Gives out the banks as plain memory, whatever they are used for.
-            pub(crate) fn steal() -> Self {
+            /// Returns all banks as plain memory. Works once.
+            pub fn take() -> Option<Self> {
+                if TAKEN.with(|taken| core::mem::replace(taken, true)) {
+                    return None;
+                }
                 let banks = Self { $($field: $name(()),)* };
                 $(private::Unmap::unmap(&banks.$field);)*
-                banks
+                Some(banks)
             }
         }
     };
@@ -148,12 +151,6 @@ banks! {
 static TAKEN: IrqCell<bool> = IrqCell::new(false);
 
 impl Banks {
-    /// Returns all banks as plain memory. Works once.
-    pub fn take() -> Option<Self> {
-        let taken = TAKEN.with(|taken| core::mem::replace(taken, true));
-        (!taken).then(Self::steal)
-    }
-
     /// Clears the palettes, the sprites and all banks, and gives backgrounds and sprites of both
     /// engines 128 KB each.
     #[doc(alias = "vramDefault")]
@@ -319,6 +316,15 @@ impl<'v, R: Region> Memory<'v, R> {
     pub fn cells(self, offset: u32, len: u32) -> Option<&'v [VramCell<u16>]> {
         let valid = offset.is_multiple_of(2) && self.available(offset) >= len.max(1);
         valid.then(|| video::vram(R::BASE + offset, len as usize / 2))
+    }
+}
+
+impl Memory<'static, SubBackground> {
+    /// Maps bank C, whatever it is used for, and turns off the other banks that can be there.
+    pub(crate) fn steal() -> Self {
+        BankH::control(0);
+        BankI::control(0);
+        BankC(()).sub_background().leak()
     }
 }
 

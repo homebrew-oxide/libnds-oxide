@@ -9,6 +9,12 @@ pub trait Bus {
     fn select<R>(&mut self, talk: impl FnOnce(&mut dyn FnMut(u8) -> u8) -> R) -> R;
 }
 
+impl<B: Bus> Bus for &mut B {
+    fn select<R>(&mut self, talk: impl FnOnce(&mut dyn FnMut(u8) -> u8) -> R) -> R {
+        (**self).select(talk)
+    }
+}
+
 /// How the chip is addressed.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[repr(u8)]

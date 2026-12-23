@@ -47,8 +47,17 @@ name = "nds"
 version = "0.1.0"
 dependencies = [
  "calico",
+ "nds-common",
  "nds-core",
  "nds-hw",
+]
+
+[[package]]
+name = "nds-common"
+version = "0.1.0"
+dependencies = [
+ "calico",
+ "nds-core",
 ]
 
 [[package]]

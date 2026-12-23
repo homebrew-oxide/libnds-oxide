@@ -17,6 +17,7 @@ calico-abi = { path = "../calico-oxide/crates/calico-abi" }
 calico-dev = { path = "../calico-oxide/crates/calico-dev" }
 calico-hw = { path = "../calico-oxide/crates/calico-hw" }
 nds = { path = "crates/nds" }
+nds-common = { path = "crates/nds-common" }
 nds-core = { path = "crates/nds-core" }
 nds-hw = { path = "crates/nds-hw" }
 nds7 = { path = "crates/nds7" }

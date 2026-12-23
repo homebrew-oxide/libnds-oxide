@@ -16,5 +16,6 @@ panic-handler = []
 # Everything is specific to the console, so other hosts build an empty crate.
 [target.'cfg(target_arch = "arm")'.dependencies]
 calico.workspace = true
+nds-common.workspace = true
 nds-core.workspace = true
 nds-hw.workspace = true

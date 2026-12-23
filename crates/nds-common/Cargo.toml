@@ -1,0 +1,12 @@
+[package]
+name = "nds-common"
+description = "Parts of nds that work the same on both processors: timers, cards, BIOS functions and shared data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Everything is specific to the console, so other hosts build an empty crate.
+[target.'cfg(target_arch = "arm")'.dependencies]
+calico.workspace = true
+nds-core.workspace = true
