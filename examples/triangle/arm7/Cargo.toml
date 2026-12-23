@@ -1,0 +1,10 @@
+[package]
+name = "triangle-arm7"
+description = "Serves the ARM9 of triangle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+nds7.workspace = true

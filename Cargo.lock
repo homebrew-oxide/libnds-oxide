@@ -43,6 +43,20 @@ name = "calico-sched"
 version = "0.1.0"
 
 [[package]]
+name = "hello-arm7"
+version = "0.1.0"
+dependencies = [
+ "nds7",
+]
+
+[[package]]
+name = "hello-arm9"
+version = "0.1.0"
+dependencies = [
+ "nds",
+]
+
+[[package]]
 name = "nds"
 version = "0.1.0"
 dependencies = [
@@ -86,4 +100,18 @@ dependencies = [
  "nds-common",
  "nds-core",
  "nds-hw",
+]
+
+[[package]]
+name = "triangle-arm7"
+version = "0.1.0"
+dependencies = [
+ "nds7",
+]
+
+[[package]]
+name = "triangle-arm9"
+version = "0.1.0"
+dependencies = [
+ "nds",
 ]

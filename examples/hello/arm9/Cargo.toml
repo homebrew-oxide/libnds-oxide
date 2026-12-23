@@ -1,0 +1,10 @@
+[package]
+name = "hello-arm9"
+description = "Prints text and the position of the pen on the lower screen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+nds.workspace = true

@@ -1,0 +1,10 @@
+[package]
+name = "triangle-arm9"
+description = "Rotates a triangle with the 3D engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+nds.workspace = true
