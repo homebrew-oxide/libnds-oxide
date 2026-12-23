@@ -60,6 +60,42 @@ fn finds_keys() {
 }
 
 #[test]
+fn moves_keys_with_the_keyboard() {
+    let mut keyboard = Keyboard::new();
+    keyboard.bottom = 12;
+    keyboard.left = 8;
+    assert_eq!(keyboard.scroll(), -100);
+    assert_eq!(keyboard.key_at(8 + 3 * 8, 100), Some(Key::Char(b'1')));
+    assert_eq!(keyboard.key_at(8 + 3 * 8, 99), None);
+    assert_eq!(keyboard.key_at(8 + 3 * 8, 180), None);
+}
+
+#[test]
+fn reports_a_touched_key_once() {
+    let mut keyboard = Keyboard::new();
+    assert_eq!(keyboard.touched_key(None), None);
+    assert_eq!(keyboard.touched_key(place(5, 2)), Some(Key::Char(b'a')));
+    for column in [5, 7] {
+        assert_eq!(keyboard.touched_key(place(column, 2)), None);
+    }
+    assert_eq!(keyboard.touched_key(None), None);
+    assert_eq!(keyboard.touched_key(place(7, 2)), Some(Key::Char(b's')));
+    assert!(!keyboard.has_typed());
+}
+
+#[test]
+fn lines_ignore_a_backspace_at_the_start() {
+    let mut keyboard = Keyboard::new();
+    let map = &mut Map::new();
+    let mut tap =
+        |column| [keyboard.update_line(place(column, 0), map), keyboard.update_line(None, map)];
+    assert_eq!(tap(31), [None, Some(KeyEvent::Released(Key::BACKSPACE))]);
+    assert_eq!(tap(3)[0], Some(KeyEvent::Pressed(Key::Char(b'1'))));
+    assert_eq!(tap(31)[0], Some(KeyEvent::Pressed(Key::BACKSPACE)));
+    assert_eq!(tap(31)[0], None);
+}
+
+#[test]
 fn both_layouts_have_the_same_keys() {
     for (lower, upper) in LOWER_KEYS.iter().zip(&UPPER_KEYS) {
         match (lower, upper) {

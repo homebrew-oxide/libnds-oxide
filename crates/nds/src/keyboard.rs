@@ -5,7 +5,7 @@
 use crate::{
     background::{Background, BgControl, BgFormat, TextSize, Tiles},
     decompress::decompress_to_vram,
-    video::{Engine, LCD_HEIGHT},
+    video::LCD_HEIGHT,
     vram::{BackgroundRegion, Memory, SubBackground},
 };
 use calico::{pm, thread::wait_vblank, touch};
@@ -18,7 +18,7 @@ const HIDDEN: i32 = -(LCD_HEIGHT as i32);
 
 /// Keyboard on a background of the engine that shows the touch screen.
 pub struct ScreenKeyboard<'v, R> {
-    background: Background<'v, R>,
+    pub background: Background<'v, R>,
     pub keyboard: Keyboard<'v>,
     /// Pixels per frame when the keyboard moves in or out. 0 does not animate it.
     #[doc(alias = "scrollSpeed")]
@@ -31,8 +31,8 @@ fn pen() -> Option<(i32, i32)> {
 }
 
 impl<'v, R: BackgroundRegion> ScreenKeyboard<'v, R> {
-    /// Uses a text background with 256 * 512 pixels, and hides it. The program has to load the
-    /// graphics.
+    /// Uses a text background with 256 * 512 pixels, and hides it. The graphics have to be loaded,
+    /// for example with [`Self::load_graphics`].
     #[doc(alias = "keyboardInit")]
     pub fn new(background: Background<'v, R>, keyboard: Keyboard<'v>) -> Self {
         background.enable(BgControl::WRAP);
@@ -43,6 +43,27 @@ impl<'v, R: BackgroundRegion> ScreenKeyboard<'v, R> {
 
     pub const fn is_visible(&self) -> bool {
         self.visible
+    }
+
+    /// Loads the tiles and colors of the default keyboard.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the tiles do not fit into the memory of the background.
+    pub fn load_graphics(&self) {
+        for (cell, &color) in R::ENGINE.background_palette().iter().zip(&PALETTE) {
+            cell.set(color);
+        }
+        decompress_to_vram(TILES.iter().copied(), self.background.tiles())
+            .expect("the tiles are valid and there is space for all of them");
+    }
+
+    /// Changes the layout and draws it.
+    pub fn set_layout(&mut self, layout: Layout) {
+        self.keyboard.set_layout(layout, &mut Tiles(self.background.map()));
+        if self.visible {
+            self.scroll_to(self.keyboard.scroll());
+        }
     }
 
     fn scroll_to(&mut self, y: i32) {
@@ -99,7 +120,8 @@ impl<'v, R: BackgroundRegion> ScreenKeyboard<'v, R> {
             self.show();
         }
         loop {
-            if let Some(change) = self.update() {
+            let change = self.keyboard.update_line(pen(), &mut Tiles(self.background.map()));
+            if let Some(change) = change {
                 event(change);
             }
             wait_vblank();
@@ -116,18 +138,13 @@ impl<'v, R: BackgroundRegion> ScreenKeyboard<'v, R> {
 
     /// Waits until the user touches a key. Returns `None` if the program should end.
     #[doc(alias = "keyboardGetChar")]
-    pub fn wait_key(&self) -> Option<Key> {
-        let mut was_touched = false;
+    pub fn wait_key(&mut self) -> Option<Key> {
         while pm::main_loop() {
             wait_vblank();
-            let pen = pen();
-            if let Some((x, y)) = pen
-                && !was_touched
-                && let Some(key) = self.keyboard.key_at(x, y)
-            {
-                return Some(key);
+            let key = self.keyboard.touched_key(pen());
+            if key.is_some() {
+                return key;
             }
-            was_touched = pen.is_some();
         }
         None
     }
@@ -135,7 +152,7 @@ impl<'v, R: BackgroundRegion> ScreenKeyboard<'v, R> {
     /// Collects characters until enter is touched or the buffer is full, and returns how many.
     /// Other keys are ignored.
     #[doc(alias = "keyboardGetString")]
-    pub fn read_keys(&self, buffer: &mut [u8]) -> usize {
+    pub fn read_keys(&mut self, buffer: &mut [u8]) -> usize {
         let mut len = 0;
         while len < buffer.len() {
             match self.wait_key() {
@@ -160,12 +177,8 @@ impl<'v> ScreenKeyboard<'v, SubBackground> {
     #[doc(alias = "keyboardDemoInit")]
     pub fn demo(memory: Memory<'v, SubBackground>) -> Self {
         let format = BgFormat::Text4bpp(TextSize::S256x512);
-        let background = Background::new(memory, 3, format, 20, 0);
-        for (cell, &color) in Engine::Sub.background_palette().iter().zip(&PALETTE) {
-            cell.set(color);
-        }
-        decompress_to_vram(TILES.iter().copied(), background.tiles())
-            .expect("the tiles are valid and there is space for all of them");
-        Self::new(background, Keyboard::new())
+        let keyboard = Self::new(Background::new(memory, 3, format, 20, 0), Keyboard::new());
+        keyboard.load_graphics();
+        keyboard
     }
 }

@@ -199,6 +199,9 @@ pub struct Keyboard<'a> {
     pub grid: (usize, usize),
     /// Position of the left edge on the screen
     pub left: i32,
+    /// Pixels between the keyboard and the bottom of the screen
+    #[doc(alias = "offset_y")]
+    pub bottom: i32,
     layout: Layout,
     /// Return to the other layout after the next key.
     shifted: bool,
@@ -219,6 +222,7 @@ impl Keyboard<'static> {
             maps: [Some(KeyMap::LOWER), Some(KeyMap::UPPER), None, None],
             grid: (8, 16),
             left: 0,
+            bottom: 0,
             layout: Layout::Lower,
             shifted: false,
             touched: false,
@@ -240,9 +244,9 @@ impl<'a> Keyboard<'a> {
         self.maps[self.layout as usize].as_ref()
     }
 
-    /// Vertical scroll position that shows the keyboard at the bottom of the screen.
+    /// Vertical scroll position that shows the keyboard in its place.
     pub fn scroll(&self) -> i32 {
-        self.map().map_or(0, |map| (map.height() * self.grid.1) as i32) - SCREEN
+        self.map().map_or(0, |map| (map.height() * self.grid.1) as i32) + self.bottom - SCREEN
     }
 
     pub const fn layout(&self) -> Layout {
@@ -297,6 +301,24 @@ impl<'a> Keyboard<'a> {
             return None;
         }
         *map.keys.get(y * map.width + x)?
+    }
+
+    /// Key that the pen has just touched. This draws nothing and does not count as typing.
+    pub fn touched_key(&mut self, touch: Option<(i32, i32)>) -> Option<Key> {
+        let was_touched = core::mem::replace(&mut self.touched, touch.is_some());
+        let (x, y) = touch.filter(|_| !was_touched)?;
+        self.key_at(x, y)
+    }
+
+    /// Like [`Self::update`], but does not report a backspace that has nothing to remove.
+    pub fn update_line(
+        &mut self,
+        touch: Option<(i32, i32)>,
+        tiles: &mut impl TileMap,
+    ) -> Option<KeyEvent> {
+        let had_typed = self.has_typed();
+        let event = self.update(touch, tiles);
+        event.filter(|event| had_typed || *event != KeyEvent::Pressed(Key::BACKSPACE))
     }
 
     /// Follows the pen, whose position is `touch`, and draws keys that change.
