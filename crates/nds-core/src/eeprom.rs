@@ -27,19 +27,38 @@ pub enum Kind {
     Flash = 3,
 }
 
-mod command {
+/// Commands of the memory chips. Not all of them know every command.
+pub mod command {
+    #[doc(alias = "SPI_EEPROM_WRSR")]
+    pub const WRITE_STATUS: u8 = 0x01;
+    #[doc(alias = "SPI_EEPROM_PP")]
     pub const WRITE: u8 = 0x02;
+    #[doc(alias = "SPI_EEPROM_READ")]
     pub const READ: u8 = 0x03;
+    #[doc(alias = "SPI_EEPROM_WRDI")]
+    pub const DISABLE_WRITING: u8 = 0x04;
+    #[doc(alias = "SPI_EEPROM_RDSR")]
     pub const READ_STATUS: u8 = 0x05;
+    #[doc(alias = "SPI_EEPROM_WREN")]
     pub const ENABLE_WRITING: u8 = 0x06;
+    /// Erases a page of flash memory and writes it.
+    #[doc(alias = "SPI_EEPROM_PW")]
+    pub const REPLACE_PAGE: u8 = 0x0a;
+    #[doc(alias = "SPI_EEPROM_FAST")]
+    pub const READ_FAST: u8 = 0x0b;
+    #[doc(alias = "SPI_EEPROM_RDID")]
     pub const READ_ID: u8 = 0x9f;
+    #[doc(alias = "SPI_EEPROM_RDP")]
+    pub const WAKE_UP: u8 = 0xab;
+    #[doc(alias = "SPI_EEPROM_DPD")]
+    pub const POWER_DOWN: u8 = 0xb9;
     pub const ERASE_SECTOR: u8 = 0xd8;
 }
 
 /// Bytes that [`Memory::erase_sector`] erases.
 pub const SECTOR: u32 = 0x1_0000;
 
-/// Sends a command without parameters and returns the answer.
+/// Sends a [command](command) without parameters and returns the answer.
 #[doc(alias = "cardEepromCommand")]
 pub fn simple_command(bus: &mut impl Bus, command: u8) -> u8 {
     bus.select(|transfer| {
