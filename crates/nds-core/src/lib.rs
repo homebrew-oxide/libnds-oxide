@@ -15,6 +15,7 @@ pub mod decompress;
 pub mod fixed;
 pub mod gl2d;
 pub mod gx;
+pub mod image;
 pub mod keyboard;
 pub mod math;
 pub mod matrix;
