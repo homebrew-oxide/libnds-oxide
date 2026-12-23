@@ -1,0 +1,7 @@
+libnds-oxide is a Rust rewrite of libnds.
+
+Upstream: https://github.com/devkitPro/libnds
+Based on commit: 84e6082ce27c87ed218fb369a9944644aa2243a6
+
+This is an altered version and not the original software. The upstream
+license and copyright notices apply and are kept in LICENSE.
