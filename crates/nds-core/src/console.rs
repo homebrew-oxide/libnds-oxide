@@ -105,6 +105,17 @@ impl Terminal {
         self.cursor = (0, 0);
     }
 
+    /// Sets the tiles per row of the map, which are 32 except for large maps that can be rotated.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the window is wider.
+    #[doc(alias = "consoleWidth")]
+    pub const fn set_map_width(&mut self, width: usize) {
+        assert!(self.window.x + self.window.width <= width);
+        self.stride = width;
+    }
+
     /// Column and row, relative to the window.
     pub const fn cursor(&self) -> (usize, usize) {
         self.cursor
@@ -261,6 +272,8 @@ impl Terminal {
                 let bright = params[1].is_some_and(|param| param != 0);
                 match params[0] {
                     Some(39) => self.palette = 15,
+                    // Start of a color with more than one number
+                    Some(38) if bright => {}
                     Some(color @ 30..=37) if bright => self.palette = color as u8 - 30 + 8,
                     Some(color @ 30..=38) => self.palette = color as u8 - 30,
                     Some(color @ 40..=47) => self.palette = color as u8 - 40 + 8,
@@ -271,12 +284,16 @@ impl Terminal {
         }
     }
 
-    /// Clears tiles, counted row by row.
-    fn erase(&self, map: &mut impl TileMap, tiles: core::ops::Range<usize>) {
-        let blank = self.blank().palette(self.palette);
+    /// Prints spaces over tiles, counted row by row.
+    fn erase(&mut self, map: &mut impl TileMap, tiles: core::ops::Range<usize>) {
+        let cursor = self.cursor;
         for i in tiles {
-            map.set(self.index(i % self.window.width, i / self.window.width), blank);
+            self.cursor = (i % self.window.width, i / self.window.width);
+            if !self.hook.is_some_and(|hook| hook(self, b' ')) {
+                self.put(map, b' ');
+            }
         }
+        self.cursor = cursor;
     }
 
     /// Clears the window and moves the cursor to its start.

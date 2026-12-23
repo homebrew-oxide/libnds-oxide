@@ -113,6 +113,9 @@ fn selects_colors() {
     assert_eq!(palette("\x1b[44m"), 12);
     assert_eq!(palette("\x1b[0m"), 12);
     assert_eq!(palette("\x1b[39m"), 15);
+    // Colors with several numbers are not supported.
+    assert_eq!(palette("\x1b[38;5;196m"), 15);
+    assert_eq!(palette("\x1b[38m"), 8);
     console.print("\x1b[32mA");
     assert_eq!(console.map.get(33).0, 0x2041);
 }
@@ -142,6 +145,27 @@ fn hooks_can_replace_characters() {
     assert_eq!(console.terminal.tab_size, 6);
     let tile = |char: u8| 0xf100 + u16::from(char) - 32;
     assert_eq!([33, 34].map(|i| console.map.get(i).0), [tile(b'a'), tile(b'c')]);
+}
+
+#[test]
+fn hooks_see_what_is_cleared() {
+    let mut console = Console::new(4, 2);
+    console.print("abcdefgh\x1b[0;2H");
+    // Keeps the last column.
+    console.terminal.hook = Some(|terminal, char| char == b' ' && terminal.cursor().0 == 3);
+    console.print("\x1b[J");
+    assert_eq!(console.screen()[1..3], ["#ab d#", "#   h#"]);
+    assert_eq!(console.terminal.cursor(), (2, 0));
+}
+
+#[test]
+fn prints_to_wide_maps() {
+    let mut terminal = Terminal::new();
+    let mut map = Map(vec![TileEntry::default(); 64 * 32]);
+    terminal.set_map_width(64);
+    terminal.set_window(Window { x: 40, y: 1, width: 20, height: 2 });
+    terminal.print(&mut map, b"a\nb");
+    assert_eq!([64 + 40, 2 * 64 + 40].map(|i| map.get(i).0 as u8), *b"ab");
 }
 
 fn tiles(font: FontTiles) -> Vec<u16> {
