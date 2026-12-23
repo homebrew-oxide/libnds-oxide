@@ -18,6 +18,7 @@ pub mod exception;
 pub mod fixed;
 pub mod gl2d;
 pub mod gx;
+pub mod heap;
 pub mod image;
 pub mod input;
 pub mod keyboard;

@@ -20,10 +20,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "calico-hw"
+version = "0.1.0"
+dependencies = [
+ "calico-abi",
+ "calico-dev",
+ "calico-sched",
+]
+
+[[package]]
+name = "calico-sched"
+version = "0.1.0"
+
+[[package]]
 name = "nds-core"
 version = "0.1.0"
 dependencies = [
  "bitflags",
  "calico-abi",
  "calico-dev",
+]
+
+[[package]]
+name = "nds-hw"
+version = "0.1.0"
+dependencies = [
+ "calico-abi",
+ "calico-hw",
+ "nds-core",
 ]
