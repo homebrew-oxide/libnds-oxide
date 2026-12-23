@@ -251,6 +251,27 @@ pub fn copy<T: Unit>(channel: Channel, source: impl Source<T>, target: impl Targ
     copy_during(channel, source, target, || ());
 }
 
+/// Copies bytes, such as an embedded file, to video memory. This is fastest if both are aligned to
+/// 4 bytes and the length is a multiple of 4.
+///
+/// # Panics
+///
+/// Panics if source and target do not have the same length.
+pub fn copy_bytes(channel: Channel, source: &[u8], target: &[VramCell<u16>]) {
+    assert_eq!(source.len(), size_of_val(target));
+    // SAFETY: all bit patterns are valid words.
+    let (before, words, after) = unsafe { source.align_to::<u32>() };
+    // SAFETY: both kinds of cells allow any value, and words cover exactly the same memory.
+    let cells = unsafe { target.align_to::<VramCell<u32>>() };
+    if before.is_empty() && after.is_empty() && cells.0.is_empty() && cells.2.is_empty() {
+        copy(channel, words, cells.1);
+        return;
+    }
+    for (cell, pair) in target.iter().zip(source.as_chunks().0) {
+        cell.set(u16::from_le_bytes(*pair));
+    }
+}
+
 /// Fills memory with a value.
 #[doc(alias("dmaFillWords", "dmaFillHalfWords"))]
 pub fn fill<T: Unit>(channel: Channel, value: T, target: impl Target<T>) {

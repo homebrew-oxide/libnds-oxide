@@ -30,7 +30,7 @@ pub enum TextureBank {
 }
 
 impl TextureBank {
-    const ALL: [Self; 7] = [Self::A, Self::B, Self::C, Self::D, Self::E, Self::F, Self::G];
+    pub const ALL: [Self; 7] = [Self::A, Self::B, Self::C, Self::D, Self::E, Self::F, Self::G];
 
     /// Where the processor sees the bank while the display hardware does not use it.
     #[doc(alias = "vramGetBank")]
@@ -344,6 +344,13 @@ impl TextureTable {
     #[doc(alias = "glGetTexParameter")]
     pub fn format_word(&self) -> u32 {
         self.textures.get(self.active_texture).map_or(0, |texture| texture.format)
+    }
+
+    /// Width and height of the selected texture.
+    #[doc(alias("GL_GET_TEXTURE_WIDTH", "GL_GET_TEXTURE_HEIGHT"))]
+    pub fn size(&self) -> Option<(u32, u32)> {
+        let format = self.textures.get(self.active_texture)?.format;
+        Some((8 << (format >> 20 & 7), 8 << (format >> 23 & 7)))
     }
 
     /// Where the image of a texture is, if it has one.
