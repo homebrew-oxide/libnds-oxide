@@ -16,6 +16,7 @@ pub mod gx;
 pub mod math;
 pub mod matrix;
 mod space;
+pub mod sprite;
 pub mod texture;
 pub mod trig;
 pub mod video;
