@@ -284,7 +284,7 @@ impl Default for Placement {
 #[doc(alias = "bg_transform")]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default, Debug)]
 pub struct Transform {
-    /// Change of X and Y per pixel to the right, then per pixel down
+    /// Change of X per pixel to the right and per pixel down, then the same for Y
     pub matrix: [i16; 4],
     /// Point that is shown at the top left corner
     pub origin: [i32; 2],

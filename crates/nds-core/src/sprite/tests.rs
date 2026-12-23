@@ -55,7 +55,9 @@ fn matches_upstream() {
             if i != 4 && i < 7 {
                 offset %= 1024 * mapping.step();
             }
-            log.push(mapping.index(offset).into());
+            // Upstream mixes up tiles and bitmaps here.
+            let like = if i == 4 { SpriteMapping::GridBitmap128 } else { mapping };
+            log.push(like.index(offset).into());
         }
     }
     assert_eq!(fnv(log), 0x6253_68f5);
@@ -134,7 +136,25 @@ fn keeps_other_attributes() {
     });
     assert_eq!(table.get(5).0, [0x312c, 0x3fff, 0xf807]);
     table.hide(0..SPRITES);
-    assert_eq!(table.get(5), Attributes::HIDDEN);
+    assert_eq!(table.get(5).0, [0x0200, 0x3fff, 0xf807]);
+
+    let flip = |horizontal| SpriteTransform::Flip { horizontal, vertical: false };
+    table.update(5, |sprite| sprite.set_transform(flip(true)));
+    assert_eq!(table.get(5).0, [0x0200, 0x11ff, 0xf807]);
+    table.update(5, |sprite| {
+        sprite.set_transform(SpriteTransform::Affine { matrix: 0, double_size: true });
+        sprite.set_transform(flip(false));
+    });
+    assert_eq!(table.get(5).0, [0, 0x01ff, 0xf807]);
+}
+
+#[test]
+fn graphics_of_all_mappings_for_tiles() {
+    for mapping in &MAPPINGS[..7] {
+        for index in 0..1024 {
+            assert_eq!(mapping.index(mapping.offset(index)), index, "{mapping:?}");
+        }
+    }
 }
 
 #[test]

@@ -191,13 +191,16 @@ impl SpriteMapping {
     }
 
     /// Number that selects the graphics at an offset in the sprite memory.
+    ///
+    /// Upstream uses the numbers of [`Self::GridBitmap128`] for tiles in a [`Self::Grid`] too, which
+    /// select other tiles than those at the offset.
     #[doc(alias = "oamGfxPtrToOffset")]
     pub const fn index(self, offset: u32) -> u16 {
         // Two bytes per pixel
         let position = offset / 2;
         let index = match self {
             Self::GridBitmap256 => (position % 256 / 8) | (position >> 11 << 5),
-            Self::Grid | Self::GridBitmap128 => (position % 128 / 8) | (position >> 10 << 4),
+            Self::GridBitmap128 => (position % 128 / 8) | (position >> 10 << 4),
             _ => offset / self.step(),
         };
         index as u16 & 0x3ff
@@ -319,7 +322,7 @@ impl Attributes {
         }
     }
 
-    /// Mirrors or turns the sprite. This also shows it.
+    /// Mirrors or turns the sprite. An affine sprite is always visible.
     #[doc(alias(
         "oamSetFlip",
         "oamSetAffineIndex",
@@ -336,7 +339,9 @@ impl Attributes {
                 (AFFINE | (double_size as u16) << 9, (matrix as u16) << 9)
             }
         };
-        self.replace(0, AFFINE | HIDDEN, mode);
+        // The flag of a hidden sprite means something else while it is affine.
+        let keeps_hidden = !self.is_affine() && mode & AFFINE == 0;
+        self.replace(0, if keeps_hidden { AFFINE } else { AFFINE | HIDDEN }, mode);
         self.replace(1, 31 << 9 | FLIP_X | FLIP_Y, bits);
     }
 
@@ -403,7 +408,7 @@ impl SpriteTable {
         self.set(id, attributes);
     }
 
-    /// Hides sprites.
+    /// Hides sprites. Their position and graphics stay the same.
     ///
     /// # Panics
     ///
@@ -411,12 +416,12 @@ impl SpriteTable {
     #[doc(alias("oamClear", "oamClearSprite"))]
     pub fn hide(&mut self, ids: Range<usize>) {
         for entry in &mut self.entries[ids] {
-            entry[..3].copy_from_slice(&Attributes::HIDDEN.0);
+            entry[0] = HIDDEN;
         }
     }
 
-    /// Changes a matrix: the change of X and Y in the graphics per pixel to the right on the
-    /// screen, then per pixel down.
+    /// Changes a matrix: the change of X in the graphics per pixel to the right and per pixel down
+    /// on the screen, then the change of Y for both.
     ///
     /// # Panics
     ///
@@ -470,6 +475,8 @@ impl GraphicsAllocator {
     }
 
     /// Offsets in the sprite memory for the graphics of a sprite.
+    ///
+    /// The tiles or lines of a sprite only follow each other with the linear mappings.
     #[doc(alias = "oamAllocateGfx")]
     pub fn allocate(&mut self, size: SpriteSize, format: SpriteFormat) -> Option<Range<u32>> {
         let units = (format.bytes(size.pixels()) / self.step).max(1);
