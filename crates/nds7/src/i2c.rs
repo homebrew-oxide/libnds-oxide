@@ -10,7 +10,8 @@ pub use calico::abi::mcu::*;
 #[doc(alias("I2CREGPM_BATTERY", "I2CREGPM_CAMLED", "I2CREGPM_VOL", "I2CREGPM_RESETFLAG"))]
 pub use calico::abi::mcu::McuRegister;
 
-#[doc(alias("i2cDevices", "I2C_PM"))]
+#[doc(alias("i2cDevices", "I2C_CAM0", "I2C_CAM1", "I2C_UNK1", "I2C_UNK2", "I2C_PM"))]
+#[doc(alias("I2C_UNK3", "I2C_GPIO"))]
 pub use calico::i2c::I2cDevice;
 pub use calico::i2c::{I2cBus, NoAnswer, lock};
 
