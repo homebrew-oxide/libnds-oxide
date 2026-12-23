@@ -394,7 +394,7 @@ impl FontTiles<'_> {
                 for row in tiles.as_flattened() {
                     for bits in [row & 15, row >> 4] {
                         write(
-                            (0..4).fold(0, |v, i| v | (u16::from(bits) >> i & 1) * 15 << (4 * i)),
+                            (0..4).fold(0, |v, i| v | ((u16::from(bits) >> i & 1) * 15) << (4 * i)),
                         );
                     }
                 }

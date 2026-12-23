@@ -91,6 +91,6 @@ mod tests {
         space.release(first);
         assert_eq!(space.free_ranges(), [0x100..0x200, 0x300..0x1000]);
         space.release(second);
-        assert_eq!(space.free_ranges(), [0x100..0x1000]);
+        assert_eq!(space.free_ranges(), core::slice::from_ref(&(0x100..0x1000)));
     }
 }

@@ -184,7 +184,7 @@ impl Mul for Fx32 {
     #[doc(alias = "mulf32")]
     #[inline]
     fn mul(self, other: Self) -> Self {
-        Self((i64::from(self.0) * i64::from(other.0) >> 12) as i32)
+        Self(((i64::from(self.0) * i64::from(other.0)) >> 12) as i32)
     }
 }
 

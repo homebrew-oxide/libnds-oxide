@@ -196,8 +196,8 @@ impl SpriteMapping {
         // Two bytes per pixel
         let position = offset / 2;
         let index = match self {
-            Self::GridBitmap256 => position % 256 / 8 | position >> 11 << 5,
-            Self::Grid | Self::GridBitmap128 => position % 128 / 8 | position >> 10 << 4,
+            Self::GridBitmap256 => (position % 256 / 8) | (position >> 11 << 5),
+            Self::Grid | Self::GridBitmap128 => (position % 128 / 8) | (position >> 10 << 4),
             _ => offset / self.step(),
         };
         index as u16 & 0x3ff

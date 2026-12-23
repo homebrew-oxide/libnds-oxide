@@ -101,7 +101,7 @@ impl Angle {
     pub fn sin(self) -> Fx32 {
         let angle = self.positive();
         let (prev, next) = (sin_entry(angle), sin_entry(angle + STEP));
-        Fx32::from_raw((prev + ((next - prev) * (angle & STEP - 1) >> STEP_BITS)) >> 3)
+        Fx32::from_raw((prev + (((next - prev) * (angle & (STEP - 1))) >> STEP_BITS)) >> 3)
     }
 
     #[doc(alias = "cosLerp")]
@@ -116,7 +116,7 @@ impl Angle {
         let index = angle >> STEP_BITS & 511;
         let prev = if index == 128 || index == 384 { -MAX_TAN } else { tan_entry(angle) };
         let next = tan_entry(angle + STEP);
-        Fx32::from_raw((prev + ((next - prev) * (angle & STEP - 1) >> STEP_BITS)) >> 4)
+        Fx32::from_raw((prev + (((next - prev) * (angle & (STEP - 1))) >> STEP_BITS)) >> 4)
     }
 
     /// Angle whose sine is `value`, rounded to steps of 1/512 of a circle. Values beyond 1 count

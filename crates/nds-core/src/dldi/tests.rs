@@ -6,8 +6,8 @@ const OLD: u32 = 0x1000;
 const NEW: u32 = 0x0380_0000;
 
 fn put(bytes: &mut [u8], offset: usize, words: &[u32]) {
-    for (word, slot) in words.iter().zip(bytes[offset..].chunks_exact_mut(4)) {
-        slot.copy_from_slice(&word.to_le_bytes());
+    for (word, slot) in words.iter().zip(bytes[offset..].as_chunks_mut().0) {
+        *slot = word.to_le_bytes();
     }
 }
 
