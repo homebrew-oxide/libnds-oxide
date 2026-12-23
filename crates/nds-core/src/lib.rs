@@ -12,6 +12,8 @@ pub mod background;
 pub mod color;
 pub mod console;
 pub mod decompress;
+pub mod dldi;
+pub mod eeprom;
 pub mod fixed;
 pub mod gl2d;
 pub mod gx;
