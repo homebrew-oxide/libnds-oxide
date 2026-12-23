@@ -10,6 +10,16 @@ pub use calico::debug::EmulatorOutput;
 #[doc(alias = "ledBlink")]
 pub use calico::pm::set_power_led;
 
+#[doc(alias = "isDSiMode")]
+pub use calico::system::is_dsi_mode;
+
+/// Sleeps until the lid opens or another event of the sleep mode.
+#[doc(alias = "systemSleep")]
+pub use calico::pm::enter_sleep;
+
+#[doc(alias = "getBatteryLevel")]
+pub use calico::pm::battery_state;
+
 /// Bits of the display status register (`DISPSTAT_*`).
 #[doc(alias = "DISP_BITS")]
 pub use calico::abi::lcd as display_status;

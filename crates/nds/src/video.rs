@@ -13,6 +13,12 @@ use nds_hw::{regs, video};
 
 pub use nds_core::video::*;
 
+#[doc(alias = "SCREEN_WIDTH")]
+pub use calico::abi::lcd::LCD_WIDTH;
+
+#[doc(alias = "SCREEN_HEIGHT")]
+pub use calico::abi::lcd::LCD_HEIGHT;
+
 /// Display engine. Each one shows its picture on one of the screens.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[repr(usize)]
