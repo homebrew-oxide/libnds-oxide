@@ -32,7 +32,8 @@ impl<'v, R: BackgroundRegion> Background<'v, R> {
     ///
     /// # Panics
     ///
-    /// Panics if the video mode has no such background, or if its memory is not mapped.
+    /// Panics if the video mode has no such background, if 3D graphics use its layer, or if its
+    /// memory is not mapped.
     #[doc(alias("bgInit", "bgInitSub", "bgInit_call", "bgInitSub_call"))]
     #[doc(alias("REG_BG0CNT", "BGCTRL", "BGCTRL_SUB"))]
     pub fn new(
@@ -45,6 +46,10 @@ impl<'v, R: BackgroundRegion> Background<'v, R> {
         assert!(
             format.works_in(R::ENGINE.background_mode(), layer.into()),
             "the video mode does not support this background"
+        );
+        assert!(
+            layer != 0 || !R::ENGINE.display_control().contains(DisplayControl::ENABLE_3D),
+            "3D graphics use this background"
         );
         let background = Self { layer, format, memory, placement: Placement::default() };
         let bases = BgControl::map_base(map_base) | BgControl::tile_base(tile_base);
