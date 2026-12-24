@@ -28,16 +28,21 @@ The library is `no_std`. The Rust standard library is not available. Network soc
 You need:
 
 - [rustup](https://rustup.rs/). It reads `rust-toolchain.toml` and installs the nightly toolchain that the project names.
-- `ndstool` from the devkitPro package `ndstool`. The devkitARM compiler is not needed.
+- `ndstool` from [ndstool-oxide](https://github.com/homebrew-oxide/ndstool-oxide). devkitPro and its compiler are not needed.
 
-The crates are not on crates.io. Dependencies are paths, so these have to lie next to each other:
-
-```text
-work/
-  calico-oxide/
-  libnds-oxide/
-  my-game/
+```sh
+# ndstool, into ~/.cargo/bin
+cargo install --locked --git https://github.com/homebrew-oxide/ndstool-oxide ndstool
 ```
+
+The crates are not on crates.io. A program takes them from GitHub, `nds` for the ARM9 and `nds7` for the ARM7:
+
+```toml
+nds = { git = "https://github.com/homebrew-oxide/libnds-oxide" }
+nds7 = { git = "https://github.com/homebrew-oxide/libnds-oxide" }
+```
+
+Write them without a branch or revision, so that Cargo builds one copy of each.
 
 ## Quick start
 
@@ -109,6 +114,8 @@ cargo test
 ```
 
 The tests run on your computer and need no console.
+
+To build against local checkouts of calico-oxide, pass `cargo --config <file>` with a `[patch."https://github.com/homebrew-oxide/<name>"]` table for each that names the paths of its crates, and do not commit the resulting `Cargo.lock`.
 
 ## Built with
 

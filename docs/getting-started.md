@@ -5,31 +5,34 @@ This page takes you from nothing to your own program in the melonDS emulator and
 ## Install the tools
 
 1. Install [rustup](https://rustup.rs/).
-2. Install the devkitPro package `ndstool` with [devkitPro pacman](https://devkitpro.org/wiki/devkitPro_pacman). Add `/opt/devkitpro/tools/bin` to your `PATH`.
+2. Install `ndstool` from [ndstool-oxide](https://github.com/homebrew-oxide/ndstool-oxide):
+
+   ```sh
+   cargo install --locked --git https://github.com/homebrew-oxide/ndstool-oxide ndstool
+   ```
+
+   Cargo puts it into `~/.cargo/bin`, which rustup adds to your `PATH`.
 3. Install [melonDS](https://melonds.kuribo64.net/).
 
-You do not need devkitARM. Rust links the programs with its own linker.
+You do not need devkitPro. Rust links the programs with its own linker.
 
 ## Create the project
 
-Put your project next to the libraries. It holds one package for each processor:
+Make a folder that holds one package for each processor:
 
 ```text
-work/
-  calico-oxide/
-  libnds-oxide/
-  my-game/
-    .cargo/config.toml
+my-game/
+  .cargo/config.toml
+  Cargo.toml
+  rust-toolchain.toml
+  arm9/
     Cargo.toml
-    rust-toolchain.toml
-    arm9/
-      Cargo.toml
-      build.rs
-      src/main.rs
-    arm7/
-      Cargo.toml
-      build.rs
-      src/main.rs
+    build.rs
+    src/main.rs
+  arm7/
+    Cargo.toml
+    build.rs
+    src/main.rs
 ```
 
 `my-game/Cargo.toml`:
@@ -62,7 +65,7 @@ rustflags = ["-Zmerge-functions=disabled"]
 
 The settings for the ARM7 are needed because it has little memory. [calico-oxide explains each one](https://github.com/homebrew-oxide/calico-oxide/blob/main/docs/project-setup.md).
 
-`my-game/rust-toolchain.toml` has to match the one of the library:
+`my-game/rust-toolchain.toml` names the nightly toolchain that the library is tested with:
 
 ```toml
 [toolchain]
@@ -79,8 +82,10 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-nds = { path = "../../libnds-oxide/crates/nds" }
+nds = { git = "https://github.com/homebrew-oxide/libnds-oxide" }
 ```
+
+Cargo records the commit of the libraries in `Cargo.lock`. `cargo update` takes a newer one.
 
 `my-game/arm9/build.rs` selects the memory layout:
 
@@ -99,7 +104,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-nds7 = { path = "../../libnds-oxide/crates/nds7" }
+nds7 = { git = "https://github.com/homebrew-oxide/libnds-oxide" }
 ```
 
 `my-game/arm7/build.rs`:
@@ -154,11 +159,11 @@ Hello from the DS.
 
 ## Run on a console
 
-You need a DS or DSi that can start homebrew, for example with a flash card. Copy `my-game.nds` to its SD card and start it from the menu of the card. On a DSi or 3DS, [DS Homebrew](https://wiki.ds-homebrew.com/) describes the loaders.
+You need a DS or DSi that can start homebrew, for example with a flash card. Copy `my-game.nds` to its SD card and start it from the menu of the card, or send it over Wi-Fi with [dslink-oxide](https://github.com/homebrew-oxide/dslink-oxide). On a DSi or 3DS, [DS Homebrew](https://wiki.ds-homebrew.com/) describes the loaders.
 
 ## Name and icon
 
-The menu of the console shows a title and an icon. The icon is a BMP file of 32 by 32 pixels with 16 colors. The title has up to three lines, separated by `;`.
+The menu of the console shows a title and an icon. The icon is a BMP or PNG file of 32 by 32 pixels with a palette of 16 colors, the first of which is transparent. The title has up to three lines, separated by `;`.
 
 ```sh
 ndstool -c my-game.nds -9 target/armv5te-none-eabi/release/my-game-arm9 -7 target/thumbv4t-none-eabi/release/my-game-arm7 -b icon.bmp "My game;A first program;me"
@@ -172,7 +177,28 @@ ndstool -c my-game.nds -9 target/armv5te-none-eabi/release/my-game-arm9 -7 targe
 static LEVEL: &[u8] = include_bytes!("level.bin");
 ```
 
-For files that you read when you need them, pack a folder into the ROM with the `-d` option of `ndstool` and open it with `nds::calico::nitrorom::open_self`. This works on flash cards and in emulators. See [Files](differences.md#files) for the details.
+For files that you read when you need them, pack a folder into the ROM. Put a text file `greeting.txt` into a folder `nitrofs` next to `arm9` and add `-d nitrofs`:
+
+```sh
+ndstool -c my-game.nds -9 target/armv5te-none-eabi/release/my-game-arm9 -7 target/thumbv4t-none-eabi/release/my-game-arm7 -d nitrofs
+```
+
+Read the file with `nds::calico::nitrorom`. Add `extern crate alloc;` to `arm9/src/main.rs`, this function, and the call `show("greeting.txt")` in `main`:
+
+```rust
+use nds::calico::nitrorom::{self, NITROROM_ROOT_DIR};
+
+fn show(path: &str) -> Result<(), nitrorom::Error> {
+    let rom = nitrorom::open_self()?;
+    let id = rom.resolve_path(NITROROM_ROOT_DIR, path)?;
+    let mut data = alloc::vec![0; rom.file_size(id)? as usize];
+    rom.read_file(id, 0, &mut data)?;
+    println!("{}", core::str::from_utf8(&data).unwrap_or("not text"));
+    Ok(())
+}
+```
+
+This works on flash cards and in emulators. See [Files](differences.md#files) for the details. To turn images into tiles, sprites and textures, use `grit` from [grit-oxide](https://github.com/homebrew-oxide/grit-oxide).
 
 To write files, for example saved games on a flash card, use [libfat-oxide](https://github.com/homebrew-oxide/libfat-oxide).
 
@@ -192,9 +218,11 @@ nds::main_stack_size!(0x8000);
 
 ## More examples
 
-The library has four examples. Build one in the library folder and pack it the same way:
+The library has four examples. Build one in the folder of the library and pack it the same way:
 
 ```sh
+git clone https://github.com/homebrew-oxide/libnds-oxide
+cd libnds-oxide
 cargo build-arm9 --release -p hello-arm9
 cargo build-arm7 --release -p hello-arm7
 ndstool -c hello.nds -9 target/armv5te-none-eabi/release/hello-arm9 -7 target/thumbv4t-none-eabi/release/hello-arm7
