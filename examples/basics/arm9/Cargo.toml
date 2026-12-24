@@ -1,0 +1,10 @@
+[package]
+name = "basics-arm9"
+description = "Checks the functions of the library and shows one line for each"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+nds.workspace = true

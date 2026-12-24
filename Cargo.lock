@@ -3,6 +3,20 @@
 version = 4
 
 [[package]]
+name = "basics-arm7"
+version = "0.1.0"
+dependencies = [
+ "nds7",
+]
+
+[[package]]
+name = "basics-arm9"
+version = "0.1.0"
+dependencies = [
+ "nds",
+]
+
+[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
