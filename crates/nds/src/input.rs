@@ -14,9 +14,9 @@ pub use calico::touch::read as touch;
 
 /// Buttons that are down right now, with [`KEY_TOUCH`] while the pen touches the screen.
 #[doc(alias = "keysCurrent")]
-pub fn current() -> u16 {
-    let touched = if touch::read().is_some() { KEY_TOUCH as u16 } else { 0 };
-    keypad::state() | touched
+pub fn current() -> u32 {
+    let touched = if touch::read().is_some() { KEY_TOUCH } else { 0 };
+    u32::from(keypad::state()) | touched
 }
 
 /// Reads the buttons. Call this once per frame.

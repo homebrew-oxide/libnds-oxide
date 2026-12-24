@@ -33,8 +33,8 @@ impl Buttons {
     }
 
     /// Takes over which buttons are held now.
-    pub fn update(&mut self, held: u16) {
-        self.state.update(held);
+    pub fn update(&mut self, held: u32) {
+        self.state.update(held as u16);
         if self.delay != 0 {
             if self.state.cur != self.state.old {
                 self.count = self.delay;
@@ -49,26 +49,26 @@ impl Buttons {
     }
 
     #[doc(alias = "keysHeld")]
-    pub const fn held(&self) -> u16 {
-        self.state.held()
+    pub const fn held(&self) -> u32 {
+        self.state.held() as u32
     }
 
     /// Buttons that were pressed since the previous update.
     #[doc(alias = "keysDown")]
-    pub const fn down(&self) -> u16 {
-        self.state.down()
+    pub const fn down(&self) -> u32 {
+        self.state.down() as u32
     }
 
     /// Buttons that were released since the previous update.
     #[doc(alias = "keysUp")]
-    pub const fn up(&self) -> u16 {
-        self.state.up()
+    pub const fn up(&self) -> u32 {
+        self.state.up() as u32
     }
 
     /// Buttons that were pressed or repeated since the last call.
     #[doc(alias = "keysDownRepeat")]
-    pub fn take_repeated(&mut self) -> u16 {
-        core::mem::take(&mut self.repeated)
+    pub fn take_repeated(&mut self) -> u32 {
+        core::mem::take(&mut self.repeated).into()
     }
 
     /// Sets how many updates pass until held buttons repeat for the first time, and between the
@@ -102,6 +102,14 @@ mod tests {
             buttons.update(1);
         }
         assert_eq!((buttons.held(), buttons.take_repeated()), (1, 0));
+    }
+
+    #[test]
+    fn holds_every_key() {
+        let all = KEY_MASK | KEY_MASK_EXT | KEY_TOUCH;
+        let mut buttons = Buttons::new();
+        buttons.update(all);
+        assert_eq!((buttons.held(), buttons.down()), (all, all));
     }
 
     #[test]

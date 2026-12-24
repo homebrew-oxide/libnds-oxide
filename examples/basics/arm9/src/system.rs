@@ -444,8 +444,8 @@ fn controls(memory: Memory<'static, SubBackground>) {
     for _ in 0..600 {
         thread::wait_vblank();
         input::scan(&mut buttons);
-        pressed_keys |= u32::from(buttons.down());
-        released_keys |= u32::from(buttons.up());
+        pressed_keys |= buttons.down();
+        released_keys |= buttons.up();
         if let Some(data) = input::touch() {
             touched = Some((i32::from(data.px), i32::from(data.py)));
         }
