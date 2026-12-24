@@ -60,7 +60,7 @@ build-arm7 = "build --target thumbv4t-none-eabi --config profile.release.opt-lev
 rustflags = ["-Zmerge-functions=disabled"]
 ```
 
-The settings for the ARM7 are needed because it has little memory. [calico-oxide explains each one](https://github.com/DevYukine/calico-oxide/blob/main/docs/project-setup.md).
+The settings for the ARM7 are needed because it has little memory. [calico-oxide explains each one](https://github.com/homebrew-oxide/calico-oxide/blob/main/docs/project-setup.md).
 
 `my-game/rust-toolchain.toml` has to match the one of the library:
 
@@ -142,7 +142,7 @@ Pack them into a `.nds` file:
 ndstool -c my-game.nds -9 target/armv5te-none-eabi/release/my-game-arm9 -7 target/thumbv4t-none-eabi/release/my-game-arm7
 ```
 
-The layout `ds9.ld` needs no further options. Only the layout [`ds9-legacy.ld`](https://github.com/DevYukine/calico-oxide/blob/main/docs/project-setup.md#memory-layouts) needs `-h 0x200`.
+The layout `ds9.ld` needs no further options. Only the layout [`ds9-legacy.ld`](https://github.com/homebrew-oxide/calico-oxide/blob/main/docs/project-setup.md#memory-layouts) needs `-h 0x200`.
 
 ## Run in melonDS
 

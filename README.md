@@ -18,10 +18,10 @@ libnds-oxide is a library for Nintendo DS and DSi homebrew, a Rust rewrite of [l
 | Math and data | `nds::fixed`, `nds::trig`, `nds::math`, `nds::image` (PCX), `nds::decompress` |
 | Cards and slots | `nds::card` with save memory, `nds::slot2` accessories |
 | System | `nds::system`, `nds::timer`, `nds::dma`, `nds::interrupt`, `nds::exception` |
-| Threads, storage, wireless | `nds::calico`, from [calico-oxide](https://github.com/DevYukine/calico-oxide) |
+| Threads, storage, wireless | `nds::calico`, from [calico-oxide](https://github.com/homebrew-oxide/calico-oxide) |
 | ARM7 | `nds7`: a ready program for the ARM9, and access to AES, codec and serial devices |
 
-The library is `no_std`. The Rust standard library is not available. Network sockets are in [dswifi-oxide](https://github.com/DevYukine/dswifi-oxide), music in [maxmod-oxide](https://github.com/DevYukine/maxmod-oxide).
+The library is `no_std`. The Rust standard library is not available. Network sockets are in [dswifi-oxide](https://github.com/homebrew-oxide/dswifi-oxide), music in [maxmod-oxide](https://github.com/homebrew-oxide/maxmod-oxide).
 
 ## Install
 
@@ -113,7 +113,7 @@ The tests run on your computer and need no console.
 ## Built with
 
 - **Rust** nightly with `build-std` for the `armv5te-none-eabi` and `thumbv4t-none-eabi` targets.
-- [calico-oxide](https://github.com/DevYukine/calico-oxide) for threads, interrupts and devices.
+- [calico-oxide](https://github.com/homebrew-oxide/calico-oxide) for threads, interrupts and devices.
 
 ## Contributing
 

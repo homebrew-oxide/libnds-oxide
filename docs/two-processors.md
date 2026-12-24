@@ -26,7 +26,7 @@ Write your own ARM7 program when you need one of these:
 
 - Code of your own on the ARM7, for example to stream or mix sound.
 - A device that only the ARM7 reaches, through `nds7::aes`, `nds7::codec`, `nds7::i2c`, `nds7::serial` or `nds7::audio`.
-- Another library with an ARM7 part, such as [maxmod-oxide](https://github.com/DevYukine/maxmod-oxide).
+- Another library with an ARM7 part, such as [maxmod-oxide](https://github.com/homebrew-oxide/maxmod-oxide).
 - More free memory, by starting fewer servers.
 
 ## Add a thread before the servers
@@ -109,8 +109,8 @@ To start only some servers, write `main` yourself with `calico`. The ready progr
 6. `blk::init`, `touch::start_server`, `sound::start_server`, `mic::start_server` and `wlmgr::start_server` serve the devices.
 7. A loop runs while `pm::main_loop` returns `true`.
 
-[The source of `nds7::run`](../crates/nds7/src/lib.rs) is the program to copy from. The [calico-oxide examples](https://github.com/DevYukine/calico-oxide/tree/main/examples) start fewer servers.
+[The source of `nds7::run`](../crates/nds7/src/lib.rs) is the program to copy from. The [calico-oxide examples](https://github.com/homebrew-oxide/calico-oxide/tree/main/examples) start fewer servers.
 
 ## Keep it small
 
-The ARM7 has 91 KB of fast memory, and a program that reads flash cards can take 76 KB of it. Build its program with the `build-arm7` alias, and read [the notes on ARM7 memory](https://github.com/DevYukine/calico-oxide/blob/main/docs/arm7-memory.md) when linking fails.
+The ARM7 has 91 KB of fast memory, and a program that reads flash cards can take 76 KB of it. Build its program with the `build-arm7` alias, and read [the notes on ARM7 memory](https://github.com/homebrew-oxide/calico-oxide/blob/main/docs/arm7-memory.md) when linking fails.

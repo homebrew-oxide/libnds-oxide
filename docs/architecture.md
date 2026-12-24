@@ -14,7 +14,7 @@ Programs depend on `nds` (ARM9) or `nds7` (ARM7). Both re-export what applicatio
 | `nds` | The library for the ARM9 | all of the above |
 | `nds7` | The library for the ARM7, with the ready program | all of the above |
 
-The memory layouts and the startup code are in [calico-oxide](https://github.com/DevYukine/calico-oxide).
+The memory layouts and the startup code are in [calico-oxide](https://github.com/homebrew-oxide/calico-oxide).
 
 Each crate that touches the console is empty on other targets. That is why `cargo test` can build the workspace on your computer.
 
