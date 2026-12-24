@@ -149,3 +149,12 @@ pub unsafe fn read_stack(context: &Context, offset: u32) -> (u32, u32) {
     // SAFETY: while the handler runs, the protection unit allows reads from any address.
     (address, unsafe { (address as usize as *const u32).read_volatile() })
 }
+
+/// Address from which the compiler counts the thread-local variables of the current thread.
+pub fn thread_pointer() -> u32 {
+    // SAFETY: the scheduler provides this function, and it only reads.
+    unsafe extern "C" {
+        safe fn __aeabi_read_tp() -> u32;
+    }
+    __aeabi_read_tp()
+}

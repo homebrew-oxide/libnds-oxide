@@ -54,7 +54,12 @@ fn show_crash(context: &Context, flags: u32) {
         unsafe { nds_hw::exception::read_opcode(address, thumb) }
     });
     // Neither output fails.
-    let _ = writeln!(screen, "{report}thrd: {:?}", thread::current().id());
+    let thread = thread::current().id().index();
+    let _ = writeln!(
+        screen,
+        "{report}thrd: {thread}  tp : {:08X}",
+        nds_hw::exception::thread_pointer()
+    );
     for row in 0..8 {
         // SAFETY: this is the context of the crash.
         let [(address, a), (_, b)] = [row * 2, row * 2 + 1]
