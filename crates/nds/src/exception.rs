@@ -15,7 +15,7 @@ use core::{
 use nds_core::color::Color;
 
 pub use nds_core::exception::*;
-pub use nds_hw::exception::{Handler, set_handler};
+pub use nds_hw::exception::{Handler, read_opcode, read_stack, set_handler};
 
 /// Prints to the lower screen and to an emulator.
 struct Screen(Console<'static>);
