@@ -12,10 +12,10 @@ repository = "https://github.com/homebrew-oxide/libnds-oxide"
 
 [workspace.dependencies]
 bitflags = "2"
-calico = { path = "../calico-oxide/crates/calico" }
-calico-abi = { path = "../calico-oxide/crates/calico-abi" }
-calico-dev = { path = "../calico-oxide/crates/calico-dev" }
-calico-hw = { path = "../calico-oxide/crates/calico-hw" }
+calico = { git = "https://github.com/homebrew-oxide/calico-oxide" }
+calico-abi = { git = "https://github.com/homebrew-oxide/calico-oxide" }
+calico-dev = { git = "https://github.com/homebrew-oxide/calico-oxide" }
+calico-hw = { git = "https://github.com/homebrew-oxide/calico-oxide" }
 nds = { path = "crates/nds" }
 nds-common = { path = "crates/nds-common" }
 nds-core = { path = "crates/nds-core" }

@@ -25,6 +25,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 [[package]]
 name = "calico"
 version = "0.1.0"
+source = "git+https://github.com/homebrew-oxide/calico-oxide#eb975bd01b83a476a9b2f77e149a4a71f1374f54"
 dependencies = [
  "calico-abi",
  "calico-dev",
@@ -35,10 +36,12 @@ dependencies = [
 [[package]]
 name = "calico-abi"
 version = "0.1.0"
+source = "git+https://github.com/homebrew-oxide/calico-oxide#eb975bd01b83a476a9b2f77e149a4a71f1374f54"
 
 [[package]]
 name = "calico-dev"
 version = "0.1.0"
+source = "git+https://github.com/homebrew-oxide/calico-oxide#eb975bd01b83a476a9b2f77e149a4a71f1374f54"
 dependencies = [
  "calico-abi",
 ]
@@ -46,6 +49,7 @@ dependencies = [
 [[package]]
 name = "calico-hw"
 version = "0.1.0"
+source = "git+https://github.com/homebrew-oxide/calico-oxide#eb975bd01b83a476a9b2f77e149a4a71f1374f54"
 dependencies = [
  "calico-abi",
  "calico-dev",
@@ -55,6 +59,7 @@ dependencies = [
 [[package]]
 name = "calico-sched"
 version = "0.1.0"
+source = "git+https://github.com/homebrew-oxide/calico-oxide#eb975bd01b83a476a9b2f77e149a4a71f1374f54"
 
 [[package]]
 name = "graphics-arm7"
