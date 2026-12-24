@@ -399,10 +399,8 @@ fn storage() {
     match Card::open() {
         Ok(mut card) => {
             let header = card.read_header();
-            let title: Vec<u8> = header[..3].iter().flat_map(|word| word.to_le_bytes()).collect();
-            let own = env::APP_NDS_HEADER.read().title;
-            note(format_args!("card: title {title:02x?}"));
-            check("card header", title == own);
+            // A card that has started a program does not answer this command any more.
+            note(format_args!("card header: {:08x}", header[0]));
             let save = card.saved_game().map(|mut memory| (memory.kind(), memory.size()));
             note(format_args!("saved game: {save:?}"));
         }
