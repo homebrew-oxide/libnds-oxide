@@ -113,4 +113,4 @@ To start only some servers, write `main` yourself with `calico`. The ready progr
 
 ## Keep it small
 
-The ARM7 has 91 KB of fast memory. Build its program with the `build-arm7` alias, and read [the notes on ARM7 memory](https://github.com/DevYukine/calico-oxide/blob/main/docs/arm7-memory.md) when linking fails.
+The ARM7 has 91 KB of fast memory, and a program that reads flash cards can take 76 KB of it. Build its program with the `build-arm7` alias, and read [the notes on ARM7 memory](https://github.com/DevYukine/calico-oxide/blob/main/docs/arm7-memory.md) when linking fails.

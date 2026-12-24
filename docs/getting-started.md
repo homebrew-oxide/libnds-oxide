@@ -54,7 +54,7 @@ codegen-units = 1
 ```toml
 [alias]
 build-arm9 = "build --target armv5te-none-eabi -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem"
-build-arm7 = "build --target thumbv4t-none-eabi --config profile.release.opt-level='s' --config profile.dev.opt-level='s' --config profile.dev.lto='fat' -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem"
+build-arm7 = "build --target thumbv4t-none-eabi --config profile.release.opt-level='s' --config profile.dev.opt-level='s' --config profile.dev.lto='fat' --config profile.dev.package.'*'.debug-assertions=false --config profile.dev.package.'*'.overflow-checks=false -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem"
 
 [target.thumbv4t-none-eabi]
 rustflags = ["-Zmerge-functions=disabled"]
