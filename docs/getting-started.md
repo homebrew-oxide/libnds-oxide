@@ -174,6 +174,8 @@ static LEVEL: &[u8] = include_bytes!("level.bin");
 
 For files that you read when you need them, pack a folder into the ROM with the `-d` option of `ndstool` and open it with `nds::calico::nitrorom::open_self`. This works on flash cards and in emulators. See [Files](differences.md#files) for the details.
 
+To write files, for example saved games on a flash card, use [libfat-oxide](https://github.com/homebrew-oxide/libfat-oxide).
+
 ## Set the stack size
 
 The main thread runs on a small stack in the fast DTCM memory. To get more, add to `arm9/src/main.rs`:
