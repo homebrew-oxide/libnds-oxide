@@ -192,7 +192,7 @@ This macro does not link with `lto = "fat"`. A program that uses it needs `lto =
 
 ## More examples
 
-The library has three examples. Build one in the library folder and pack it the same way:
+The library has four examples. Build one in the library folder and pack it the same way:
 
 ```sh
 cargo build-arm9 --release -p hello-arm9
@@ -205,5 +205,6 @@ ndstool -c hello.nds -9 target/armv5te-none-eabi/release/hello-arm9 -7 target/th
 | [hello](../examples/hello/arm9/src/main.rs) | Text and the position of the pen |
 | [triangle](../examples/triangle/arm9/src/main.rs) | A turning triangle with the 3D engine |
 | [graphics](../examples/graphics/arm9/src/main.rs) | A textured square, a tiled background and a sprite |
+| [basics](../examples/basics/arm9/src/main.rs) | A check of most functions, one line for each on the lower screen |
 
-For `triangle` and `graphics`, replace `hello` in the three commands.
+For the others, replace `hello` in the three commands.

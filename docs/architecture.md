@@ -33,4 +33,4 @@ A safe function must not let a caller break memory safety. Two rules carry this:
 
 ## Tests
 
-`cargo test` runs on the host and covers `nds-core`: geometry command words, texture and sprite allocation, the console, the keyboard, decompression, timers and the DLDI patcher. Code that needs hardware is not covered. Build the [examples](getting-started.md#more-examples) and run them in melonDS.
+`cargo test` runs on the host and covers `nds-core`: geometry command words, texture and sprite allocation, the console, the keyboard, decompression, timers and the DLDI patcher. Code that needs hardware is not covered. The example `basics` checks it in melonDS, see [the examples](getting-started.md#more-examples).
