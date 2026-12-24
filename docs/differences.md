@@ -42,9 +42,16 @@ Only timers 0 and 1 are free for the program.
 
 ## Files
 
-`nds::calico::blk` reads and writes sectors of a flash card or the DSi storage. There is no file system. The library reads the file system inside the ROM with `nds::calico::nitrorom`.
+`nds::calico::blk` reads and writes sectors of a flash card or the DSi storage. There is no libfat. `nds::calico::dev::fat` finds and reads files on a FAT volume, but it cannot write or list them.
 
-`nitrorom::open_self` reads the game card only when the program got no arguments. In the other case it returns an error until you pass your own reader to `nitrorom::set_self_reader`.
+`nds::calico::nitrorom::open_self` replaces `nitroFSInit` and opens the files inside the ROM:
+
+| The loader | What it reads |
+|---|---|
+| Passes the path of the ROM, as flash cards and some emulators do | That file, from the FAT volume of the flash card (`fat:`), the SD card (`sd:`) or the NAND (`nand:`) |
+| Passes no path | The game card, which other emulators provide |
+
+The ARM7 has to serve the storage for the first case. `nds7::run` does. For a ROM in another place, pass your own reader to `nitrorom::set_self_reader`.
 
 ## Missing
 

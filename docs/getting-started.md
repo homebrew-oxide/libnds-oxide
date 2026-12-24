@@ -172,7 +172,7 @@ ndstool -c my-game.nds -9 target/armv5te-none-eabi/release/my-game-arm9 -7 targe
 static LEVEL: &[u8] = include_bytes!("level.bin");
 ```
 
-For files that you read when you need them, pack a folder into the ROM with the `-d` option of `ndstool` and open it with `nds::calico::nitrorom::open_self`. That function reads the game card only when the loader passed no arguments to the program. Loaders that pass arguments, which includes some emulator cores, make it return an error. See [`set_self_reader`](differences.md#files).
+For files that you read when you need them, pack a folder into the ROM with the `-d` option of `ndstool` and open it with `nds::calico::nitrorom::open_self`. This works on flash cards and in emulators. See [Files](differences.md#files) for the details.
 
 ## Set the stack size
 
@@ -181,8 +181,6 @@ The main thread runs on a small stack in the fast DTCM memory. To get more, add 
 ```rust
 nds::main_stack_size!(0x8000);
 ```
-
-This macro does not link with `lto = "fat"`. A program that uses it needs `lto = "thin"` in `[profile.release]`.
 
 ## Find errors
 
